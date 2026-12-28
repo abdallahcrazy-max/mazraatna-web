@@ -15,8 +15,8 @@ function save(){fs.writeFileSync(file+'.tmp',JSON.stringify(farms));fs.renameSyn
 function reply(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));}
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url,'http://localhost');
- if(req.method==='GET' && ['/','/game.js'].includes(url.pathname)){
-  const name=url.pathname==='/'?'index.html':'game.js';
+ if(req.method==='GET' && ['/','/game.js','/world.js'].includes(url.pathname)){
+  const name=url.pathname==='/'?'index.html':url.pathname.slice(1);
   res.writeHead(200,{'Content-Type':name.endsWith('html')?'text/html; charset=utf-8':'text/javascript; charset=utf-8'});return res.end(fs.readFileSync(path.join(dir,name)));
  }
  if(req.method!=='POST' || !['/join','/update'].includes(url.pathname))return reply(res,404,{});
@@ -33,7 +33,7 @@ const server=http.createServer(async(req,res)=>{
  const p=players.get(d.id);
  if(!p)return reply(res,401,{error:'أعد الدخول'});
  const farm=farms[p.code];p.seen=Date.now();
- if(Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.x<12&&d.y>=0&&d.y<9){p.x=d.x;p.y=d.y;}
+ if(Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.x<18&&d.y>=0&&d.y<13){p.x=d.x;p.y=d.y;}
  if(d.action && Number.isInteger(d.tx)&&Number.isInteger(d.ty)&&d.tx>=0&&d.tx<12&&d.ty>=0&&d.ty<9&&Math.abs(p.x-d.tx)+Math.abs(p.y-d.ty)<=1){
   const k=d.tx+','+d.ty;
   if(d.tx>=2&&d.tx<=9&&d.ty>=2&&d.ty<=6){
