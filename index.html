@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>مزرعتنا</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#203c32;color:#fff5d7;font-family:Tahoma,Arial,sans-serif}main{max-width:850px;margin:auto;padding:16px}h1{margin:8px 0;color:#ffe198}section,.bar{background:#315344;border:1px solid #62816a;border-radius:16px;padding:14px;margin:12px 0}input,button{font:inherit;border-radius:10px;padding:12px;border:0}input{width:100%;margin:5px 0;background:#fff5d7;color:#253d30}button{background:#f6d47e;color:#263b2d;font-weight:bold;cursor:pointer;margin:3px}button.active{background:#89d9a2}canvas{display:block;width:100%;height:auto;border:3px solid #8aa579;border-radius:14px;touch-action:manipulation;image-rendering:pixelated}.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.hint{color:#d5e5cc;font-size:14px}#game[hidden],#lobby[hidden]{display:none}#msg{min-height:24px;color:#ffe198}
+</style>
+<main><h1>🌱 مزرعتنا</h1><div class="hint">مزرعة مشتركة للأصدقاء</div>
+<section id="lobby"><label>اسمك</label><input id="name" maxlength="16" placeholder="اكتب اسمك"><button id="create">إنشاء مزرعة</button><hr><label>كود مزرعة صديقك</label><input id="code" maxlength="6" dir="ltr" placeholder="ABC123"><button id="join">دخول المزرعة</button><p id="error"></p></section>
+<div id="game" hidden><div class="bar"><b id="room"></b><b id="coins"></b><span id="count"></span><button id="copy">نسخ دعوة</button></div>
+<canvas id="world" width="768" height="576"></canvas>
+<section><div>اختر أداة ثم المس قطعة أرض بجانب شخصيتك</div><button data-tool="move" class="active">🚶 حركة</button><button data-tool="plant">🌱 زرع</button><button data-tool="water">💧 سقي</button><button data-tool="harvest">🧺 حصاد</button><div id="msg"></div><div class="hint">تحرك أولاً قرب الأرض. الزراعة تكلف ٢، وبعد السقي انتظر ١٠ ثوانٍ ثم احصد مقابل ٥ عملات.</div></section></div>
+</main><script src="/game.js"></script></html>
