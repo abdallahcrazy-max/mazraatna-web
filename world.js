@@ -8,7 +8,10 @@ const buildings=[
  [22,16,3,3,'الكنيسة','#657d9b'],[14,17,3,2,'مزرعة المواشي','#ae6844'],
  [19,20,3,2,'الكروم','#825c86'],[8,17,3,2,'بيت الحطاب','#98613f'],
  [27,14,2,2,'بيت الشاطئ','#578e9b'],[10,21,2,2,'بيت الجنيات','#ae7652'],
- [15,8,2,2,'بيت إلين','#a27460'],[26,3,2,2,'بيت ماري','#6d829d']
+ [15,8,2,2,'بيت إلين','#a27460'],[26,3,2,2,'بيت ماري','#6d829d'],
+ [5,12,2,2,'بيت بارلي','#a76b43'],[5,18,2,2,'بيت الصياد','#568893'],
+ [24,13,2,2,'بيت المصور','#917a62'],[7,21,2,2,'بيت الجبل','#997154'],
+ [23,20,2,2,'بيت العمدة','#a26c51']
 ].map(([x,y,w,h,name,color])=>({x,y,w,h,name,color}));
 const villagers=[
  [13,5,'بوبوري','أحب ألوان الزهور في الربيع.'],[16,5,'ريك','أعتني بالدجاج في مزرعتنا.'],
@@ -24,8 +27,28 @@ const villagers=[
  [10,20,'تيميد','يمكننا مساعدتك في المزرعة.'],[9,20,'هورغو','مرحبًا من بيت الجنيات.'],
  [15,9,'إلين','سعدت بلقائك يا مزارع.'],[16,9,'ستيو','أحب اللعب في القرية.'],
  [25,4,'آنا','لنتمش قليلًا اليوم.'],[12,7,'كاي','أزور القرية في الصيف.'],
- [23,13,'وون','لدي بضائع من أماكن بعيدة.'],[18,7,'هاريس','أطمئن على أهل القرية.']
+ [23,13,'وون','لدي بضائع من أماكن بعيدة.'],[18,7,'هاريس','أطمئن على أهل القرية.'],
+ [23,7,'ساشا','أهلًا بك في متجر القرية.'],[18,19,'مانا','يسعدني الحديث معك عن العنب.'],
+ [4,12,'بارلي','أربي المواشي في المزرعة.'],[5,13,'ماي','أحب اللعب في المزرعة.'],
+ [4,18,'غريغ','البحر هادئ هذا الصباح.'],[6,18,'كاتو','أعمل في الحقول كل يوم.'],
+ [24,14,'كانو','ألتقط الصور لأهل القرية.'],[26,16,'زاك','أمر لجمع المحاصيل من المزرعة.'],
+ [23,21,'توماس','مرحبًا بك في قريتنا.'],[22,20,'لويس','أساعد في شؤون القرية.'],
+ [7,20,'أكوا','نحن جنيات المزرعة.'],[8,20,'بولد','يمكننا مساعدتك في السقي.'],
+ [7,19,'شيف','أحب الطعام الجيد.'],[8,19,'هوغي','أحب اللعب مع الأصدقاء.'],
+ [9,19,'نابي','القيلولة جميلة بعد العمل.'],[10,19,'ستايد','أهلًا بك بيننا.'],
+ [11,20,'غورميه','أحب تذوق أطباق القرية.'],[13,7,'آنّا','أحب زهور الحديقة.']
 ].map(([x,y,name,line],i)=>({x,y,name,line,color:['#bf736a','#537ca1','#9a74a5','#bd9253'][i%4]}));
+// Keep residents on distinct outdoor tiles.
+const occupied=new Set();
+for(const n of villagers){
+ const free=(x,y)=>x>=0&&x<28&&y>=0&&y<22&&!occupied.has(x+','+y)&&!buildings.some(b=>x>=b.x-b.w+1&&x<=b.x&&y>=b.y-b.h+1&&y<=b.y);
+ if(!free(n.x,n.y)){
+  outer:for(let r=1;r<8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+   if(free(n.x+dx,n.y+dy)){n.x+=dx;n.y+=dy;break outer}
+  }
+ }
+ occupied.add(n.x+','+n.y);
+}
 function project(x,y,z=0){return [(x-y)*32,(x+y)*16-z]}
 function unproject(sx,sy){let u=(sx-camera.x)/32,v=(sy-camera.y)/16;return [Math.round((u+v)/2),Math.round((v-u)/2)]}
 function blocked(x,y){return buildings.some(b=>x>=b.x-b.w+1&&x<=b.x&&y>=b.y-b.h+1&&y<=b.y)||villagers.some(n=>n.x===x&&n.y===y)}
@@ -62,7 +85,7 @@ function figure(c,x,y,color,label,hair='#69452e'){
  box(c,color,a-9,b-25,18,16);box(c,'#e7b582',a-12,b-23,4,11);box(c,'#e7b582',a+8,b-23,4,11);
  box(c,'#e7b582',a-8,b-38,16,15);box(c,hair,a-10,b-42,20,8);box(c,hair,a-10,b-35,4,9);
  box(c,'#384133',a-4,b-32,2,3);box(c,'#384133',a+3,b-32,2,3);
- c.font='bold 11px Tahoma';c.textAlign='center';c.strokeStyle='#364d34';c.lineWidth=3;c.strokeText(label,a,b-47);c.fillStyle='#fff0c7';c.fillText(label,a,b-47);
+ if(label){c.font='bold 11px Tahoma';c.textAlign='center';c.strokeStyle='#364d34';c.lineWidth=3;c.strokeText(label,a,b-47);c.fillStyle='#fff0c7';c.fillText(label,a,b-47);}
 }
 const trees=[];
 for(let y=0;y<22;y++)for(let x=0;x<28;x++){
@@ -95,7 +118,7 @@ function renderWorld(c,state,id,x,y){
  for(const [key,t] of Object.entries(state.farm.tiles)){
   let [a,b]=key.split(',').map(Number);things.push({z:a+b,draw:()=>{let [u,v]=project(a,b);if(t.water)tile(c,a,b,'#785338');for(let k=-1;k<=1;k++){box(c,'#46753d',u+k*9-1,v-10,3,12);box(c,t.water&&Date.now()-t.time>=10000?'#efb13e':'#91c75c',u+k*9-4,v-12,9,6)}}});
  }
- villagers.forEach(n=>things.push({z:n.x+n.y+.1,draw:()=>figure(c,n.x,n.y,n.color,n.name)}));
+ villagers.forEach(n=>things.push({z:n.x+n.y+.1,draw:()=>figure(c,n.x,n.y,n.color,Math.abs(n.x-x)+Math.abs(n.y-y)<=4?n.name:'')}));
  state.players.filter(p=>!p.self).forEach(p=>things.push({z:p.x+p.y+.2,draw:()=>figure(c,p.x,p.y,'#698ec3',p.name)}));
  if(id)things.push({z:x+y+.3,draw:()=>figure(c,x,y,'#df8055','أنت')});
  things.sort((a,b)=>a.z-b.z).forEach(t=>t.draw());c.restore();
