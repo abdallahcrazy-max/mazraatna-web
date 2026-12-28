@@ -33,7 +33,7 @@ const server=http.createServer(async(req,res)=>{
  const p=players.get(d.id);
  if(!p)return reply(res,401,{error:'أعد الدخول'});
  const farm=farms[p.code];p.seen=Date.now();
- if(Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.x<18&&d.y>=0&&d.y<13){p.x=d.x;p.y=d.y;}
+ if(Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.x<28&&d.y>=0&&d.y<22){p.x=d.x;p.y=d.y;}
  if(d.action && Number.isInteger(d.tx)&&Number.isInteger(d.ty)&&d.tx>=0&&d.tx<12&&d.ty>=0&&d.ty<9&&Math.abs(p.x-d.tx)+Math.abs(p.y-d.ty)<=1){
   const k=d.tx+','+d.ty;
   if(d.tx>=2&&d.tx<=9&&d.ty>=2&&d.ty<=6){

@@ -15,13 +15,28 @@ async function update(action,tx,ty){
  catch(e){$('msg').textContent=e.message;if(e.message==='أعد الدخول'){id='';$('game').hidden=true;$('lobby').hidden=false;$('error').textContent=e.message;}}
  finally{busy=false}
 }
+let route=[];
+function walkTo(tx,ty){
+ if(blocked(tx,ty))return false;
+ let queue=[[x,y,[]]],seen=new Set([x+','+y]);
+ for(let k=0;k<queue.length;k++){
+  let [a,b,path]=queue[k];if(a===tx&&b===ty){route=path;return true}
+  for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){
+   let nx=a+dx,ny=b+dy,key=nx+','+ny;
+   if(nx<0||ny<0||nx>=28||ny>=22||blocked(nx,ny)||seen.has(key))continue;
+   seen.add(key);queue.push([nx,ny,[...path,[nx,ny]]]);
+  }
+ }
+ return false;
+}
+setInterval(()=>{if(id&&route.length){[x,y]=route.shift();update();}},170);
 setInterval(()=>update(),1000);
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(c=>c.classList.toggle('active',c===b))});
 canvas.addEventListener('click',e=>{
- if(!id||busy)return;const r=canvas.getBoundingClientRect();let tx=Math.floor((e.clientX-r.left)/r.width*12)+camera.x,ty=Math.floor((e.clientY-r.top)/r.height*9)+camera.y;
- if(tx<0||tx>=18||ty<0||ty>=13)return;
+ if(!id||busy)return;const r=canvas.getBoundingClientRect();let [tx,ty]=unproject((e.clientX-r.left)/r.width*canvas.width,(e.clientY-r.top)/r.height*canvas.height);
+ if(tx<0||tx>=28||ty<0||ty>=22)return;
  if(tool==='talk'){const npc=villagers.find(n=>n.x===tx&&n.y===ty);$('msg').textContent=!npc?'المس أحد سكان القرية':Math.abs(x-tx)+Math.abs(y-ty)>2?'اقترب من الشخصية أولاً':npc.name+' — '+npc.line;return;}
- if(tool==='move'){if(blocked(tx,ty)){$('msg').textContent='اختر مكانًا مفتوحًا';return;}x=tx;y=ty;update();}
+ if(tool==='move'){if(!walkTo(tx,ty))$('msg').textContent='اختر مكانًا مفتوحًا';}
  else if(Math.abs(x-tx)+Math.abs(y-ty)>1)$('msg').textContent='اقترب من الأرض أولاً';
  else update(tool,tx,ty).then(()=>{if(!state.farm.tiles[tx+','+ty]&&tool==='plant')$('msg').textContent='تعذرت الزراعة، اختر أرضًا فارغة وتأكد من العملات';});
 });
