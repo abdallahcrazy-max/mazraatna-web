@@ -27,7 +27,7 @@ const server=http.createServer(async(req,res)=>{
   let code=String(d.code||'').trim().toUpperCase();
   if(!code){do{code=randomBytes(3).toString('hex').toUpperCase()}while(farms[code]);farms[code]={tiles:{},coins:20};save();}
   if(!Object.hasOwn(farms,code))return reply(res,404,{error:'الغرفة غير موجودة'});
-  const id=token();players.set(id,{code,name:String(d.name||'لاعب').slice(0,16),x:5,y:4,seen:Date.now()});
+  const id=token();players.set(id,{code,name:String(d.name||'لاعب').slice(0,16),x:11,y:5,seen:Date.now()});
   return reply(res,200,{id,code});
  }
  const p=players.get(d.id);

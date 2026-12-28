@@ -1,9 +1,9 @@
 const $=id=>document.getElementById(id);
 const canvas=$('world'),ctx=canvas.getContext('2d');
-let id='',code='',x=5,y=4,tool='move',state={farm:{tiles:{},coins:20},players:[]},busy=false;
+let id='',code='',x=11,y=5,tool='move',state={farm:{tiles:{},coins:20},players:[]},busy=false;
 const post=async(url,data)=>{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const v=await r.json();if(!r.ok)throw Error(v.error||'تعذر الاتصال');return v};
 async function enter(room){
- try{const r=await post('/join',{name:$('name').value||'مزارع',code:room});id=r.id;code=r.code;x=5;y=4;$('lobby').hidden=true;$('game').hidden=false;$('room').textContent='الغرفة '+code;history.replaceState(null,'','?room='+code);await update();}
+ try{const r=await post('/join',{name:$('name').value||'مزارع',code:room});id=r.id;code=r.code;x=11;y=5;$('lobby').hidden=true;$('game').hidden=false;$('room').textContent='الغرفة '+code;history.replaceState(null,'','?room='+code);await update();}
  catch(e){$('error').textContent=e.message}
 }
 $('create').onclick=()=>enter('');

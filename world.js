@@ -59,7 +59,7 @@ function figure(c,px,py,color,label,hair='#69452e'){
 }
 function renderWorld(c,state,id,x,y){
  if(!scenery)makeScenery();
- camera.x=Math.max(0,Math.min(6,x-6));camera.y=Math.max(0,Math.min(4,y-4));
+ camera.x=Math.max(0,Math.min(6,x-5));camera.y=Math.max(0,Math.min(4,y-4));
  c.imageSmoothingEnabled=false;c.drawImage(scenery,camera.x*64,camera.y*64,768,576,0,0,768,576);
  c.save();c.translate(-camera.x*64,-camera.y*64);
  for(const [key,t] of Object.entries(state.farm.tiles)){
